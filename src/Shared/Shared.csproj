@@ -13,6 +13,14 @@
     <PackageReference Include="Azure.Identity" />
     <PackageReference Include="Microsoft.Extensions.Configuration" />
     <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json" />
     <PackageReference Include="Microsoft.Extensions.Configuration.UserSecrets" />
+  </ItemGroup>
+
+  <!-- Development-only tooling: DevUI is referenced only in Debug builds and flows
+       transitively to every project that references Shared, so any sample in the
+       solution can be tested and debugged locally with the DevUI web interface. -->
+  <ItemGroup Condition="'$(Configuration)' == 'Debug'">
+    <PackageReference Include="Microsoft.Agents.AI.DevUI" />
   </ItemGroup>
 </Project>

@@ -27,9 +27,9 @@ AIAgent routeAdvisor = chatClient.AsAIAgent(
     name: "RouteAdvisor",
     description: "Gives brief route-advisory guidance for invented logistics shipment scenarios.");
 
-builder.AddA2AServer(
-    routeAdvisor,
-    options => options.AgentRunMode = AgentRunMode.DisallowBackground);
+// The default A2A server registration returns agent responses as messages
+// (AgentRunMode.ReturnMessage), which replaces the former DisallowBackground mode.
+builder.AddA2AServer(routeAdvisor);
 
 WebApplication app = builder.Build();
 

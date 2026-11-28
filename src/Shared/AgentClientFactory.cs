@@ -2,8 +2,10 @@ using Azure.AI.OpenAI;
 using Azure.AI.Projects;
 using Azure.Identity;
 using Microsoft.Agents.AI;
-using Microsoft.Agents.AI.Foundry;
 using Microsoft.Extensions.AI;
+using OpenAI;
+using OpenAI.Chat;
+using System.ClientModel;
 
 namespace MasteringAgentFramework.Shared;
 
@@ -11,8 +13,8 @@ public static class AgentClientFactory
 {
     public static IChatClient CreateChatClient()
     {
-        string endpoint = NormalizeAzureOpenAIEndpoint(GetRequiredEnvironmentVariable("AZURE_OPENAI_ENDPOINT"));
-        string deployment = GetRequiredEnvironmentVariable("AZURE_OPENAI_DEPLOYMENT");
+        string endpoint = NormalizeAzureOpenAIEndpoint(Environment.GetEnvironmentVariable("AZURE_OPENAI_ENDPOINT") ?? throw new InvalidOperationException("Missing required setting 'AZURE_OPENAI_ENDPOINT'. Set it in appsettings.json, the repo-root .env file, user secrets for src\\Shared, or an environment variable."));
+        string deployment = Environment.GetEnvironmentVariable("AZURE_OPENAI_DEPLOYMENT") ?? throw new InvalidOperationException("Missing required setting 'AZURE_OPENAI_DEPLOYMENT'. Set it in appsettings.json, the repo-root .env file, user secrets for src\\Shared, or an environment variable.");
 
         AzureCliCredential credential = new();
         AzureOpenAIClientOptions options = new(AzureOpenAIClientOptions.ServiceVersion.V2024_10_21);
@@ -20,10 +22,48 @@ public static class AgentClientFactory
         return azureClient.GetChatClient(deployment).AsIChatClient();
     }
 
+    public static IChatClient CreateOpenRouterChatClient()
+    {
+        string openRouterApiKey = Environment.GetEnvironmentVariable("OPENROUTER_API_KEY") ??
+            throw new InvalidOperationException("Missing required setting 'OPENROUTER_API_KEY'. Set it in appsettings.json, the repo-root .env file, user secrets for src\\Shared, or an environment variable.");
+
+        string openRouterEndpoint = Environment.GetEnvironmentVariable("OPENROUTER_ENDPOINT") ??
+            throw new InvalidOperationException("Missing required setting 'OPENROUTER_ENDPOINT'. Set it in appsettings.json, the repo-root .env file, user secrets for src\\Shared, or an environment variable.");
+
+        string model = Environment.GetEnvironmentVariable("OPENROUTER_MODEL") ??
+            throw new InvalidOperationException("Missing required setting 'OPENROUTER_MODEL'. Set it in appsettings.json, the repo-root .env file, user secrets for src\\Shared, or an environment variable.");
+
+        OpenAIClient client = new(new ApiKeyCredential(openRouterApiKey), new OpenAIClientOptions
+        {
+            Endpoint = new Uri(openRouterEndpoint),
+        });
+
+        return client.GetChatClient(model).AsIChatClient();
+    }
+
+    public static IChatClient CreateHuggingFaceChatClient()
+    {
+        string huggingFaceApiKey = Environment.GetEnvironmentVariable("HUGGINGFACE_API_KEY") ??
+            throw new InvalidOperationException("Missing required setting 'HUGGINGFACE_API_KEY'. Set it in appsettings.json, the repo-root .env file, user secrets for src\\Shared, or an environment variable.");
+
+        string huggingFaceEndpoint = Environment.GetEnvironmentVariable("HUGGINGFACE_ENDPOINT") ??
+            throw new InvalidOperationException("Missing required setting 'HUGGINGFACE_ENDPOINT'. Set it in appsettings.json, the repo-root .env file, user secrets for src\\Shared, or an environment variable.");
+
+        string model = Environment.GetEnvironmentVariable("HUGGINGFACE_MODEL") ??
+            throw new InvalidOperationException("Missing required setting 'HUGGINGFACE_MODEL'. Set it in appsettings.json, the repo-root .env file, user secrets for src\\Shared, or an environment variable.");
+
+        OpenAIClient client = new(new ApiKeyCredential(huggingFaceApiKey), new OpenAIClientOptions
+        {
+            Endpoint = new Uri(huggingFaceEndpoint),
+        });
+
+        return client.GetChatClient(model).AsIChatClient();
+    }
+
     public static AIAgent CreateFoundryProjectAgent(string instructions, string name)
     {
-        string projectEndpoint = GetRequiredEnvironmentVariable("AZURE_AI_PROJECT_ENDPOINT");
-        string deploymentName = GetRequiredEnvironmentVariable("AZURE_AI_MODEL_DEPLOYMENT_NAME");
+        string projectEndpoint = Environment.GetEnvironmentVariable("AZURE_AI_PROJECT_ENDPOINT") ?? throw new InvalidOperationException("Missing required setting 'AZURE_AI_PROJECT_ENDPOINT'. Set it in appsettings.json, the repo-root .env file, user secrets for src\\Shared, or an environment variable.");
+        string deploymentName = Environment.GetEnvironmentVariable("AZURE_AI_MODEL_DEPLOYMENT_NAME") ?? throw new InvalidOperationException("Missing required setting 'AZURE_AI_MODEL_DEPLOYMENT_NAME'. Set it in appsettings.json, the repo-root .env file, user secrets for src\\Shared, or an environment variable.");
 
         AIAgent agent = new AIProjectClient(new Uri(projectEndpoint), new AzureCliCredential())
             .AsAIAgent(model: deploymentName, instructions: instructions, name: name);
@@ -63,17 +103,5 @@ public static class AgentClientFactory
 
             normalized = normalized[..^matchedSuffix.Length].TrimEnd('/');
         }
-    }
-
-    private static string GetRequiredEnvironmentVariable(string name)
-    {
-        string? value = Environment.GetEnvironmentVariable(name);
-
-        if (string.IsNullOrWhiteSpace(value))
-        {
-            throw new InvalidOperationException($"Missing required environment variable '{name}'.");
-        }
-
-        return value;
     }
 }

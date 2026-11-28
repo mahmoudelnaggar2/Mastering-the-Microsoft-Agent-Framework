@@ -23,6 +23,7 @@ TracerProviderBuilder tracerProviderBuilder = Sdk.CreateTracerProviderBuilder()
     .AddSource("*Microsoft.Extensions.AI*")
     .AddConsoleExporter();
 
+
 if (!string.IsNullOrWhiteSpace(appInsightsConnectionString))
 {
     tracerProviderBuilder.AddAzureMonitorTraceExporter(options =>

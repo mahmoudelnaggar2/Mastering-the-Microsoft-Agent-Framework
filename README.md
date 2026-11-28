@@ -20,6 +20,27 @@ From the repository root, copy the environment template and fill in your values:
 
     cp .env.template .env
 
+Alternatively, configure settings through appsettings files, .NET user secrets,
+or process environment variables. The shared loader applies the following order
+from lowest to highest priority:
+
+1. `appsettings.json` and then `appsettings.{Environment}.json` in the repository
+   root, followed by the same files in the application's output directory.
+2. User secrets associated with `src/Shared` (optional).
+3. The repository-root `.env` file.
+4. Existing process environment variables.
+
+The environment name comes from `DOTNET_ENVIRONMENT`, or from
+`ASPNETCORE_ENVIRONMENT` if the former is unset. Set it in the process environment
+before starting the application. For example, local secrets can be configured with:
+
+    dotnet user-secrets set AZURE_OPENAI_ENDPOINT "https://your-endpoint" --project src/Shared
+
+The loader exposes configuration values as process environment variables; nested
+configuration keys use `__` between sections. Keep secrets out of appsettings files
+and source control. For QA and production, supply sensitive values through the
+deployment environment or its secret-management system rather than user secrets.
+
 Then verify the whole solution builds:
 
     ./tools/verify-repo.ps1      # Windows

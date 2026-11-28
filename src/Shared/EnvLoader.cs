@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Configuration;
+
 namespace MasteringAgentFramework.Shared;
 
 public static class EnvLoader
@@ -6,16 +8,55 @@ public static class EnvLoader
     {
         string root = repoRoot ?? FindRepoRoot();
         string envPath = Path.Combine(root, ".env");
+        string? environmentName = Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT")
+            ?? Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT");
 
-        if (!File.Exists(envPath))
+        ConfigurationBuilder builder = new();
+        AddAppSettings(builder, root, environmentName);
+        if (!string.Equals(Path.GetFullPath(root), Path.GetFullPath(AppContext.BaseDirectory),
+                OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal))
         {
-            return;
+            AddAppSettings(builder, AppContext.BaseDirectory, environmentName);
         }
 
-        foreach (string line in File.ReadLines(envPath))
+        builder.AddUserSecrets(typeof(EnvLoader).Assembly, optional: true);
+        builder.AddInMemoryCollection(ReadEnvFile(envPath).ToArray());
+
+        IConfigurationRoot defaults = builder.Build();
+        using IDisposable defaultsLifetime = (IDisposable)defaults;
+        string[] keys = defaults.AsEnumerable()
+            .Where(pair => pair.Value is not null)
+            .Select(pair => pair.Key)
+            .ToArray();
+
+        builder.AddEnvironmentVariables();
+        IConfigurationRoot configuration = builder.Build();
+        using IDisposable configurationLifetime = (IDisposable)configuration;
+        foreach (string key in keys)
+        {
+            Environment.SetEnvironmentVariable(key.Replace(":", "__"), configuration[key]);
+        }
+    }
+
+    private static void AddAppSettings(ConfigurationBuilder builder, string directory, string? environmentName)
+    {
+        builder.AddJsonFile(Path.Combine(directory, "appsettings.json"), optional: true);
+        if (!string.IsNullOrWhiteSpace(environmentName))
+        {
+            builder.AddJsonFile(Path.Combine(directory, $"appsettings.{environmentName}.json"), optional: true);
+        }
+    }
+
+    private static IEnumerable<KeyValuePair<string, string?>> ReadEnvFile(string path)
+    {
+        if (!File.Exists(path))
+        {
+            yield break;
+        }
+
+        foreach (string line in File.ReadLines(path))
         {
             string trimmed = line.Trim();
-
             if (string.IsNullOrWhiteSpace(trimmed) || trimmed.StartsWith('#'))
             {
                 continue;
@@ -27,10 +68,9 @@ public static class EnvLoader
                 continue;
             }
 
-            string key = trimmed[..separator].Trim();
+            string key = trimmed[..separator].Trim().Replace("__", ":");
             string value = trimmed[(separator + 1)..].Trim().Trim('"');
-
-            Environment.SetEnvironmentVariable(key, value);
+            yield return new KeyValuePair<string, string?>(key, value);
         }
     }
 
