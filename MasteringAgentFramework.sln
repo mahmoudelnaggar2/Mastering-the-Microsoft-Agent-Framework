@@ -37,6 +37,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Ch12.MarketAssessmentMagent
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Ch13.TransactionGuardrails", "src\Ch13.TransactionGuardrails\Ch13.TransactionGuardrails.csproj", "{45E620BC-B8A1-5CD7-DA24-85DD0D558AB3}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Ch14.LogisticsObservability", "src\Ch14.LogisticsObservability\Ch14.LogisticsObservability.csproj", "{63083852-E306-6110-67C0-F4F54AD3B3D8}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Demo-dockermodels", "src\Demo-dockermodels\Demo-dockermodels.csproj", "{F3B2204D-8ACD-4D23-BA24-38D412CA0786}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -107,6 +111,14 @@ Global
 		{45E620BC-B8A1-5CD7-DA24-85DD0D558AB3}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{45E620BC-B8A1-5CD7-DA24-85DD0D558AB3}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{45E620BC-B8A1-5CD7-DA24-85DD0D558AB3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{63083852-E306-6110-67C0-F4F54AD3B3D8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{63083852-E306-6110-67C0-F4F54AD3B3D8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{63083852-E306-6110-67C0-F4F54AD3B3D8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{63083852-E306-6110-67C0-F4F54AD3B3D8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F3B2204D-8ACD-4D23-BA24-38D412CA0786}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F3B2204D-8ACD-4D23-BA24-38D412CA0786}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F3B2204D-8ACD-4D23-BA24-38D412CA0786}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F3B2204D-8ACD-4D23-BA24-38D412CA0786}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -128,6 +140,8 @@ Global
 		{DA9DA865-AD46-D274-B06D-818072883847} = {4183801F-C985-49BA-8655-03420AC89AC5}
 		{817AC666-2A19-EC39-7652-6126B2B4ECE1} = {4183801F-C985-49BA-8655-03420AC89AC5}
 		{45E620BC-B8A1-5CD7-DA24-85DD0D558AB3} = {4183801F-C985-49BA-8655-03420AC89AC5}
+		{63083852-E306-6110-67C0-F4F54AD3B3D8} = {4183801F-C985-49BA-8655-03420AC89AC5}
+		{F3B2204D-8ACD-4D23-BA24-38D412CA0786} = {4183801F-C985-49BA-8655-03420AC89AC5}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {1DCA6D2B-BB2F-4730-A52B-8CB15C34FA36}

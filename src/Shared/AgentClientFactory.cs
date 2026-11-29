@@ -1,9 +1,12 @@
+using Azure;
 using Azure.AI.OpenAI;
 using Azure.AI.Projects;
 using Azure.Identity;
 using Microsoft.Agents.AI;
 using Microsoft.Agents.AI.Foundry;
 using Microsoft.Extensions.AI;
+using OpenAI;
+using System.ClientModel;
 
 namespace MasteringAgentFramework.Shared;
 
@@ -19,6 +22,25 @@ public static class AgentClientFactory
         AzureOpenAIClient azureClient = new(new Uri(endpoint), credential, options);
         return azureClient.GetChatClient(deployment).AsIChatClient();
     }
+
+    public static IChatClient CreateDockerHostedChatClient()
+    {
+        // Local Docker model runner endpoint (default: localhost:12434)
+        string endpoint = GetEnvironmentVariableOrDefault("DOCKER_MODEL_ENDPOINT", "http://localhost:12434/engines/v1");
+        string modelName = GetEnvironmentVariableOrDefault("DOCKER_MODEL_NAME", "ai/llama3.2");
+
+        // Create an OpenAI-compatible client for the Docker model runner
+        // The Docker model runner doesn't require authentication
+        var openAIClient = new OpenAIClient(
+            new ApiKeyCredential("not-needed"),
+            new OpenAIClientOptions
+            {
+                Endpoint = new Uri(endpoint)
+            });
+
+        return openAIClient.GetChatClient(modelName).AsIChatClient();
+    }
+
 
     public static AIAgent CreateFoundryProjectAgent(string instructions, string name)
     {
@@ -75,5 +97,11 @@ public static class AgentClientFactory
         }
 
         return value;
+    }
+
+    private static string GetEnvironmentVariableOrDefault(string name, string defaultValue)
+    {
+        string? value = Environment.GetEnvironmentVariable(name);
+        return string.IsNullOrWhiteSpace(value) ? defaultValue : value;
     }
 }
