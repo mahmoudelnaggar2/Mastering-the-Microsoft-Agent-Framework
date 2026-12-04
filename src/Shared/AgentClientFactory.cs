@@ -1,3 +1,4 @@
+using Azure;
 using Azure.AI.OpenAI;
 using Azure.AI.Projects;
 using Azure.Identity;
@@ -60,6 +61,25 @@ public static class AgentClientFactory
         return client.GetChatClient(model).AsIChatClient();
     }
 
+    public static IChatClient CreateDockerHostedChatClient()
+    {
+        // Local Docker model runner endpoint (default: localhost:12434)
+        string endpoint = GetEnvironmentVariableOrDefault("DOCKER_MODEL_ENDPOINT", "http://localhost:12434/engines/v1");
+        string modelName = GetEnvironmentVariableOrDefault("DOCKER_MODEL_NAME", "ai/llama3.2");
+
+        // Create an OpenAI-compatible client for the Docker model runner
+        // The Docker model runner doesn't require authentication
+        var openAIClient = new OpenAIClient(
+            new ApiKeyCredential("not-needed"),
+            new OpenAIClientOptions
+            {
+                Endpoint = new Uri(endpoint)
+            });
+
+        return openAIClient.GetChatClient(modelName).AsIChatClient();
+    }
+
+
     public static AIAgent CreateFoundryProjectAgent(string instructions, string name)
     {
         string projectEndpoint = Environment.GetEnvironmentVariable("AZURE_AI_PROJECT_ENDPOINT") ?? throw new InvalidOperationException("Missing required setting 'AZURE_AI_PROJECT_ENDPOINT'. Set it in appsettings.json, the repo-root .env file, user secrets for src\\Shared, or an environment variable.");
@@ -103,5 +123,11 @@ public static class AgentClientFactory
 
             normalized = normalized[..^matchedSuffix.Length].TrimEnd('/');
         }
+    }
+
+    private static string GetEnvironmentVariableOrDefault(string name, string defaultValue)
+    {
+        string? value = Environment.GetEnvironmentVariable(name);
+        return string.IsNullOrWhiteSpace(value) ? defaultValue : value;
     }
 }
