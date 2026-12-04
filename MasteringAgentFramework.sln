@@ -52,8 +52,6 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "00-Use-OpenRouter", "src\00
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Ch12.MarketAssessmentMagentic", "src\Ch12.MarketAssessmentMagentic\Ch12.MarketAssessmentMagentic.csproj", "{817AC666-2A19-EC39-7652-6126B2B4ECE1}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Ch14.LogisticsObservability", "src\Ch14.LogisticsObservability\Ch14.LogisticsObservability.csproj", "{63083852-E306-6110-67C0-F4F54AD3B3D8}"
-EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Demo-dockermodels", "src\Demo-dockermodels\Demo-dockermodels.csproj", "{F3B2204D-8ACD-4D23-BA24-38D412CA0786}"
 EndProject
 Global
